@@ -24,5 +24,5 @@ This page is a collection of the available documentation of this project.
 # Concepts and Motivation
 - Have you encountered a `[...]_BB` or `[...]_REG_BIT()` macro, and wonder what it's for?
 Utilizing Cortex M+ bit banding [ => ](Utilizing-Cortex-M--bit-banding)
-- Control yourself! The clock self-management of XPD [ => ](Clock-self-management)
-- It's glad to be of service: XPD Utilities [ => ](XPD-Utilities)
+- Why is the RCC peripheral handled in three separate files? The clock management of XPD [ => ](XPD-Clock-management)
+- How to delay the inevitable: XPD Utilities [ => ](XPD-Utilities)
