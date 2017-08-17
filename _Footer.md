@@ -1,1 +1,0 @@
-![Powered by STM32](http://rac.su/img/logo/STM32.png)
