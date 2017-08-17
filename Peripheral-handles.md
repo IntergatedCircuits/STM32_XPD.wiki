@@ -125,3 +125,4 @@ int main(void)
   while (1) {}
 }
 ```
+The callback function can be used as any handle's any callback, as long as the function prototypes are matching. A callback can be discontinued by stopping the interrupt-triggering operation, by disabling the peripheral interrupt request or the NVIC line, or by setting the handle's field to _NULL_.
