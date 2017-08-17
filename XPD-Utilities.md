@@ -1,5 +1,3 @@
-# XPD Utilities
-
 The utilities package is a common tool-set which is used by the individual peripheral drivers internally. These features are available on all targets, and can be called from user code as well.
 
 
