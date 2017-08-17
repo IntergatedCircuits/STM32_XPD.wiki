@@ -1,1 +1,1 @@
-![Powered by STM32](http://rac.su/img/logo/STM32.png)
+![Powered by STM32](https://github.com/IntergatedCircuits/STM32_XPD/blob/master/_layouts/powered_by_STM32.png)
