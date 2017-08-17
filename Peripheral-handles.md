@@ -3,6 +3,7 @@ In the XPD drivers, handles are the central reference that facilitate the global
 2. The peripheral's clocking control function
 3. Lower-level dependencies (e.g. NVIC interrupt lines, pins, DMA channels) setup and teardown callouts
 4. User-subscribed callback functions
+5. DMA handles for each transfer request
 
 Additionally the handles may contain certain (e.g. data transfer) state information in order to provide a more integrated API.
 
