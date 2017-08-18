@@ -11,7 +11,9 @@ Using the handle-based API calls to control the peripherals allows the programme
 
 # Walkthrough
 
-The following chapters will introduce the reader to the proper use of XPD peripheral handles, demonstrating all common use cases step-by-step through a simple timer example. In order to compile the XPD TIM driver, the symbol `USE_XPD_TIM` shall be defined either in _xpd_config.h_, or as a build symbol.
+The following chapters will introduce the reader to the proper use of XPD peripheral handles, demonstrating all common use cases step-by-step through a simple timer example.
+
+> In order to compile the XPD TIM driver, the symbol `USE_XPD_TIM` shall be defined either in _xpd_config.h_, or as a build symbol.
 
 ## 1 - Defining a handle
 
@@ -62,7 +64,9 @@ int main(void)
   }
 }
 ```
-The generic handle control model requires the first API call of any peripheral to be the __Init()_ function - the only exception being the [peripheral clock configuration](XPD-Clock-Management#3---clock-source-configuration-of-selected-peripherals) functions, as seen here as well. This function enables the clocking for the peripheral, sets up the peripheral according to the provided generic configuration data, and calls the dependency initialization (if exists). The __Start()_ function actually commences a certain peripheral action (in this case it starts the timer's counter). Any process that has been started can be stopped using the corresponding __Stop()_ API call. Getting and clearing peripheral flags is implemented with simple macros, therefore the flag names are always peripheral specific, nevertheless they can be found in the code's doxygen documentation as well as in the reference manuals.
+The generic handle control model requires the first API call of any peripheral to be the __Init()_ function - the only exception being the [peripheral clock configuration](XPD-Clock-Management#3---clock-source-configuration-of-selected-peripherals) functions, as seen here as well. This function enables the clocking for the peripheral, sets up the peripheral according to the provided generic configuration data, and calls the dependency initialization (if exists). The __Start()_ function actually commences a certain peripheral action (in this case it starts the timer's counter). Any process that has been started can be stopped using the corresponding __Stop()_ API call.
+
+Getting and clearing peripheral flags is implemented with simple macros, therefore the flag names are always peripheral specific, nevertheless they can be found in the code's doxygen documentation as well as in the reference manuals.
 
 ## 3 - Using interrupt-based handle callbacks
 
