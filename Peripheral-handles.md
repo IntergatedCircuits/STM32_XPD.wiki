@@ -11,7 +11,7 @@ Using the handle-based API calls to control the peripherals allows the programme
 
 # Walkthrough
 
-The following chapters will introduce the reader to the proper use of XPD peripheral handles, demonstrating all common use cases step-by-step through a simple timer example.
+The following chapters will introduce the reader to the proper use of XPD peripheral handles, demonstrating all common use cases step-by-step through a simple timer example. In order to compile the XPD TIM driver, the symbol `USE_XPD_TIM` shall be defined either in _xpd_config.h_, or as a build symbol.
 
 ## 1 - Defining a handle
 
