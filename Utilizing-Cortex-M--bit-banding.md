@@ -1,7 +1,7 @@
 
 ## What is bit-banding
 
-A [bit-band operation](http://infocenter.arm.com/help/index.jsp?topic=/com.arm.doc.ddi0337h/Behcjiic.html) lets a single load/store operation access a single bit in the memory. In the ARM Cortex M3, M4 and M7 cores, the bit-band operations are supported via separate address regions. The first 1MB of the SRAM and peripheral memory regions (**bit-band regions**) have separate 32MB **bit-band alias** address spaces. It means that in addition to being accessible as normal memory fields, their bits can be individually addressed and read/written.
+A [bit-band operation](http://infocenter.arm.com/help/index.jsp?topic=/com.arm.doc.ddi0337h/Behcjiic.html) lets a single load/store operation access a single bit in the memory. In the ARM Cortex M3 and M4 cores, the bit-band operations are supported via separate address regions. The first 1MB of the SRAM and peripheral memory regions (**bit-band regions**) have separate 32MB **bit-band alias** address spaces. It means that in addition to being accessible as normal memory fields, their bits can be individually addressed and read/written.
 
 Bit-banding does not mean that the selected regions have a special memory interface that would let them be accessed in a bitwise way. The CPU detects that a load/store operation uses the bit-band alias address, translates the address to the normal memory region and executes the operation as follows:
 * Load: the memory word is read and the selected bit is shifted to the LSB.
