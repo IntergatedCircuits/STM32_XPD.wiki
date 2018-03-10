@@ -51,7 +51,7 @@ int main(void)
   DemoTmr_Bind();
 
   /* Period = timer frequency / desired update frequency */
-  timerSetup.Period = TIM_ulClockFreq(&demoTmr) / 1000;
+  timerSetup.Period = TIM_ulClockFreq_Hz(&demoTmr) / 1000;
 
   /* Return value explicitly ignored - init is always successful */
   (void) TIM_vInit(&demoTmr, &timerSetup);
@@ -129,7 +129,7 @@ int main(void)
   DemoTmr_Bind();
 
   /* Period = timer frequency / desired update frequency */
-  timerSetup.Period = TIM_ulClockFreq(&demoTmr) / 1000;
+  timerSetup.Period = TIM_ulClockFreq_Hz(&demoTmr) / 1000;
 
   /* Return value explicitly ignored - init is always successful */
   (void) TIM_vInit(&demoTmr, &timerSetup);
