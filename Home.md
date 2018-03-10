@@ -12,6 +12,8 @@ This page is a collection of the available documentation of this project.
 - **ADC**
 - **CAN**
 - **DMA**
+- **EXTI**
+- **FLASH**
 - **GPIO**
 - **PWR**
 - **RCC**
