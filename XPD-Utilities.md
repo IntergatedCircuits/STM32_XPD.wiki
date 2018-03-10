@@ -2,7 +2,7 @@ The utilities package is a common tool-set which is used by the individual perip
 
 
 ## System timing
-Peripheral management requires a time base for polling operations (when further code execution requires a non-instantaneous status change to occur beforehand). The XPD drivers use the `XPD_WaitForDiff()` and `XPD_WaitForMatch()` functions, which return only when the masked register status satisfies the expected outcome, or when the available time budget expires. These utilities also include fixed execution delay of microsecond and millisecond value:  `XPD_Delay_us()`, `XPD_Delay_ms()`
+Peripheral management requires a time base for polling operations (when further code execution requires a non-instantaneous status change to occur beforehand). The XPD drivers use the `XPD_eWaitForDiff()` and `XPD_eWaitForMatch()` functions, which return only when the masked register status satisfies the expected outcome, or when the available time budget expires. These utilities also include fixed execution delay of microsecond and millisecond value:  `XPD_vDelay_us()`, `XPD_vDelay_ms()`
 
 ### Use of SysTick
 The XPD utilities use the **SysTick** timer of the Cortex M core to achieve a millisecond-based time-limited polling feature. The timer is configured for 1 ms counter update interval each time _HCLK_ changes. The polling services use the **COUNTFLAG** bit of the timer's Control and Status Register (_CTRL_), which is set when the counter is updated and is reset when the CTRL register is read. Therefore a polling function can easily keep track of elapsed milliseconds by simply adding up the consecutive COUNTFLAG bit values continuously.
