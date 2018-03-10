@@ -13,8 +13,6 @@ Using the handle-based API calls to control the peripherals allows the programme
 
 The following chapters will introduce the reader to the proper use of XPD peripheral handles, demonstrating all common use cases step-by-step through a simple timer example.
 
-> In order to compile the XPD TIM driver, the symbol `USE_XPD_TIM` shall be defined either in _xpd_config.h_, or as a build symbol.
-
 ## 1 - Defining a handle
 
 A handle itself is a global variable which should always be initialized using the peripheral specific macro:
@@ -22,9 +20,14 @@ A handle itself is a global variable which should always be initialized using th
 /** @file bsp.c */
 #include <xpd_tim.h>
 
-TIM_HandleType demoTmr = NEW_TIM_HANDLE(TIM1, NULL, NULL);
+TIM_HandleType demoTmr;
+
+void DemoTmr_Bind(void)
+{
+  TIM_INST2HANDLE(&demoTmr, TIM1);
+}
 ```
-The `NEW_TIM_HANDLE()` macro sets all of the handle variables to a safe initial value, therefore the handle variable is instantly ready for use by the application. The first parameter of this macro is always the peripheral instance itself, and it should always be written without macro aliasing (e.g. defining _TIMx_ as _TIM1_, then passing _TIMx_ as parameter here), as this would prevent setting the clocking control function reference. The second parameter is the dependency setup callback function reference (invoked during `XPD_TIM_Init()`), while the third is the teardown one (invoked during `XPD_TIM_Deinit()`). In case the peripheral doesn't have any dependencies, these fields can be set to _NULL_, and no callbacks will occur.
+The `TIM_INST2HANDLE()` macro sets the necessary handle variables to the values that correspond to the TIM1 peripheral instance, making the handle variable ready for use by the application. The parameter of this macro is always the peripheral instance itself, and it should always be written without macro aliasing (i.e. not allowed to define *TIMx* as *TIM1*, then passing *TIMx* as parameter here). It is also necessary to set the handle's `Callbacks.DepInit` and `Callbacks.DepDeinit` function pointers before the handle is used. The former shall be set to the dependency setup callback function reference (invoked during `TIM_vInit()`), while the latter is the teardown one (invoked during `TIM_vDeinit()`). In case the peripheral doesn't have any dependencies (such as controlled I/O pins or interrupt lines), these fields can be set to _NULL_, and no callbacks will occur.
 
 ## 2 - Using a handle for API calls
 
@@ -35,30 +38,30 @@ Now that the handle has been defined in a (board-specific) source file, the peri
 #include <xpd_tim.h>
 
 extern TIM_HandleType demoTmr;
+extern void DemoTmr_Bind(void);
 
 int main(void)
 {
-  /* This form of initialization sets unspecified fields to zero */
-  TIM_Counter_InitType timerSetup = 
-  { 
+  TIM_InitType timerSetup = {
     .Mode = TIM_COUNTER_UP,
     /* Multiply Prescaler and divide Period with x > 0 
      * in case Period value exceeds timer resolution */
     .Prescaler = 1,
   };
+  DemoTmr_Bind();
 
   /* Period = timer frequency / desired update frequency */
-  timerSetup.Period = XPD_TIM_GetClockFreq(&demoTmr) / 1000;
+  timerSetup.Period = TIM_ulClockFreq(&demoTmr) / 1000;
 
   /* Return value explicitly ignored - init is always successful */
-  (void) XPD_TIM_Init(&demoTmr, &timerSetup);
+  (void) TIM_vInit(&demoTmr, &timerSetup);
 
-  XPD_TIM_Counter_Start(&demoTmr); /* Timer is started */
+  TIM_vCounterStart(&demoTmr); /* Timer is started */
 
   while (1)
   {
-    while (XPD_TIM_GetFlag(&demoTmr, U) == 0) { /* Wait for the timer period to elapse */ }
-    XPD_TIM_ClearFlag(&demoTmr, U); /* Clear update flag */
+    while (TIM_FLAG_STATUS(&demoTmr, U) == 0) { /* Wait for the timer period to elapse */ }
+    TIM_FLAG_CLEAR(&demoTmr, U); /* Clear update flag */
 
     msAction(); /* Perform action each millisecond */
   }
@@ -78,21 +81,27 @@ As it has been mentioned before, the handles provide callback services which the
 
 static void demoTmr_depInit(void * callerHandle)
 {
-  XPD_NVIC_EnableIRQ(TIM1_BRK_UP_TRG_COM_IRQn);
+  NVIC_EnableIRQ(TIM1_BRK_UP_TRG_COM_IRQn);
 }
 static void demoTmr_depDeinit(void * callerHandle)
 {
-  XPD_NVIC_DisableIRQ(TIM1_BRK_UP_TRG_COM_IRQn);
+  NVIC_DisableIRQ(TIM1_BRK_UP_TRG_COM_IRQn);
 }
-TIM_HandleType demoTmr = NEW_TIM_HANDLE(TIM1, demoTmr_depInit, demoTmr_depDeinit);
+TIM_HandleType demoTmr;
 
+void DemoTmr_Bind(void)
+{
+  TIM_INST2HANDLE(&demoTmr, TIM1);
+  demoTmr.Callbacks.DepInit = demoTmr_depInit;
+  demoTmr.Callbacks.DepDeinit = demoTmr_depDeinit;
+}
 /* Global interrupt handler related to the timer's interrupt line */
 void TIM1_BRK_UP_TRG_COM_IRQHandler(void)
 {
-  XPD_TIM_UP_IRQHandler(&demoTmr);
+  TIM_vIRQHandler(&demoTmr);
 }
 ```
-The above code demonstrates how to implement simple dependency callback functions, which change the interrupt line control status depending on the peripheral initialization state. It also shows how to map an interrupt handler to a peripheral handle-based interrupt-servicing XPD call. Each peripheral with interrupt-triggering capabilities has at least one `XPD_{PERIPH}_IRQHandler()` function, which should be called with the interrupt line related handle reference. In case of multiple such functions, the naming similarities give away the solution.
+The above code demonstrates how to implement simple dependency callback functions, which change the interrupt line control status depending on the peripheral initialization state. It also shows how to map an interrupt handler to a peripheral handle-based interrupt-servicing XPD call. Each peripheral with interrupt-triggering capabilities has at least one `{PERIPH}_IRQHandler()` function, which should be called with the interrupt line related handle reference. In case of multiple such functions, the naming similarities give away the solution.
 
 For the application side, things get much easier. The callback function has to be implemented, and its reference has to be set in the handle's appropriate field (always within its Callbacks structure).
 
@@ -101,6 +110,7 @@ For the application side, things get much easier. The callback function has to b
 #include <xpd_tim.h>
 
 extern TIM_HandleType demoTmr;
+extern void DemoTmr_Bind(void);
 
 static void OnPeriodElapsed(void * callerHandle)
 {
@@ -110,22 +120,22 @@ static void OnPeriodElapsed(void * callerHandle)
 int main(void)
 {
   /* This form of initialization sets unspecified fields to zero */
-  TIM_Counter_InitType timerSetup = 
-  { 
+  TIM_InitType timerSetup = { 
     .Mode = TIM_COUNTER_UP,
     /* Multiply Prescaler and divide Period with x > 0 
      * in case Period value exceeds timer resolution */
     .Prescaler = 1,
   };
+  DemoTmr_Bind();
 
   /* Period = timer frequency / desired update frequency */
-  timerSetup.Period = XPD_TIM_GetClockFreq(&demoTmr) / 1000;
+  timerSetup.Period = TIM_ulClockFreq(&demoTmr) / 1000;
 
   /* Return value explicitly ignored - init is always successful */
-  (void) XPD_TIM_Init(&demoTmr, &timerSetup);
+  (void) TIM_vInit(&demoTmr, &timerSetup);
 
   demoTmr.Callbacks.Update = OnPeriodElapsed; /* Set callback function pointer */
-  XPD_TIM_Counter_Start_IT(&demoTmr); /* Timer is started with Update interrupt request */
+  TIM_vCounterStart_IT(&demoTmr); /* Timer is started with Update interrupt request */
 
   while (1) {}
 }
