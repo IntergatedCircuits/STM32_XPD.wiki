@@ -1,6 +1,9 @@
-This tutorial page explains how to set up an initial executable project based on the XPD library. The choice of the development environment is not specified here, but there are a number of free IDEs that can be used (the full list is available [here](http://www.st.com/en/development-tools/stm32-ides.html?querycriteria=productId=LN1200)). The demonstration uses the STM32F303CBT6 chip as an example, for other devices all the _STM32[...]_ folder and file references change reflecting the device type.
+This tutorial page explains how to set up an initial executable project based on the XPD library. The preferred development environment is [Atollic TrueSTUDIO for STM32](https://atollic.com/truestudio/). Nevertheless there are a number of free IDEs that can be used (the full list is available [here](http://www.st.com/en/development-tools/stm32-ides.html?querycriteria=productId=LN1200)). The demonstration uses the *STM32F303CBT6* chip as an example, for other devices all the *STM32[...]* folder and file references change reflecting the device type.
 
-## Step 1: Import the necessary library files to your project
+## Step 1: Create a new project
+In TrueSTUDIO select `File / New / C Project`, then go through the steps to create an Executable/Empty Project with Atollic ARM Tools as toolchain. When it is created, go to `Project / Properties / C/C++ Build / Target Settings` and select your device from the available list. You can also let it generate a linker script for your device.
+
+## Step 2: Import the necessary library files to your project
 The following folders with their entire contents are required for the XPD library to compile:
 * The Cortex M core instructions and descriptors from [CMSIS/Include](../tree/master/CMSIS/Include)
 * The device family dependent descriptor headers, e.g. [CMSIS/Device/ST/STM32F3xx/Include](../tree/master/CMSIS/Device/ST/STM32F3xx/Include)
@@ -8,19 +11,22 @@ The following folders with their entire contents are required for the XPD librar
 
 These folders (in case of XPD library, [/inc](../tree/master/STM32F3_XPD/inc)) shall be added to the compiler include path.
 
-## Step 2: Copy the template startup files
-The template files have to be copied in your project location. The CMSIS device templates (e.g. for [STM32F3xx](../tree/master/CMSIS/Device/ST/STM32F3xx/Source/Templates)) contain the _system_stm32f3xx.c_ file, and the compiler dependent startup assembly files.
+In Eclipse-based IDEs (such as TrueSTUDIO) it is recommended to link the CMSIS and XPD library instead of copying it to the project:
+1. In `Project / Properties` go to `C/C++ General / Paths and Symbols / Source location`.
+2. Select `Link Folder...` and `link to folder in the file system`, then browse and add the location of the CMSIS and STM32[F3]_XPD folders.
+3. Exclude the *CMSIS* and *STM32[F3]_XPD/templates* folders from the build.
 
-The former implements the `SystemInit()` function, which is called during startup, before entering the `main()` function. This function's implementation can be customized depending on the user application needs, however the `XPD_RCC_Deinit()` and `XPD_Init()` calls shall be kept in all cases to ensure proper XPD operation.
+## Step 3: Copy and customize the template files
+The template files have to be copied in your project location. The CMSIS startup assembly templates are found in the CMSIS device-specific source templates (e.g. for [STM32F3xx](../tree/master/CMSIS/Device/ST/STM32F3xx/Source/Templates)). These are the assembly code for startup RAM initialization and jumping to main, as well as defines the interrupt vector table. It shall be selected according to the toolchain compiler and the device type (e.g. for GNU ARM Compiler: [startup_stm32f303xc.s](../blob/master/CMSIS/Device/ST/STM32F3xx/Source/Templates/gcc/startup_stm32f303xc.s)). Editing this file is only recommended for programmers with assembly knowledge.
 
-The latter is the assembly code for startup RAM initialization and jumping to main, as well as defines the interrupt vector table. It shall be selected according to the toolchain compiler and the device type (e.g. for GNU ARM Compiler: [startup_stm32f303xc.s](../blob/master/CMSIS/Device/ST/STM32F3xx/Source/Templates/gcc/startup_stm32f303xc.s)). Editing this file is seldom justifiable and not recommended.
+The XPD-specific templates are found in the libraries' [/templates](../tree/master/STM32F3_XPD/templates) folder.
 
-## Step 3: Set up the XDP drivers configuration
-The XPD library requires a configuration header ([xpd_config.h](../blob/master/Projects/UsbVirtualComPort/BSP_STM32F072B-Discovery/xpd_config.h)), which is used to specify the following information:
+The *system_stm32f3xx.c* file is the CMSIS system initialization template customized for the XPD library. It implements the `SystemInit()` function, which is called during startup, before entering the `main()` function. This function's implementation can be customized depending on the user application needs, however the `RCC_vDeinit()` and `XPD_vInit()` calls shall be kept in all cases to ensure proper XPD operation.
+
+The *xpd_config.h* file specifies the exact device header and additional hardware parameters that are required for the XPD library operation:
 + the device descriptor (e.g. `#include "stm32f303xc.h"`)
-+ the XPD modules to use (e.g. `#define USE_XPD_TIM`)
 + define certain system external information (supply voltages, external oscillator values)
-+ define vector table location, which is then used by `SystemInit()`
++ define a custom vector table location, which is then used by `SystemInit()`
 
 ## Step 4: Create and configure linker file(s)
 Depending on the toolchain a separate linker script has to be added to the project. One can acquire a linker script by generating a project using [STM32CubeMX](http://www.st.com/en/development-tools/stm32cubemx.html) (which tool is recommended for peripheral mapping purposes as well) and extracting the resulting file. Alternatively, the linker scripts contained in [Projects](../blob/master/Projects) can be used as template - for GNU ARM Compiler.
@@ -36,4 +42,4 @@ int main(void)
 In order to utilize the XPD provided API, the appropriate XPD module headers shall be included. Further details on the usage of XPD are explained in the other Wiki chapters.
 
 ## Step 6: Compile, flash and debug on the target
-After having completed the previous steps and properly setting up the toolchain, the project should build successfully. To flash the program on an ST-LINK connected target one can use [STM32 ST Link Utility](http://www.st.com/en/embedded-software/stsw-link004.html). An On-Chip Debugger such as [OpenOCD](http://openocd.org/getting-openocd) is recommended for debugging the application on the device - in case the development environment has no built-in solution.
+After having completed the previous steps and properly setting up the toolchain, the project should build successfully. To flash the program on the target through multiple connections you can use [STM32CubeProgrammer](http://www.st.com/en/development-tools/stm32cubeprog.html). IDEs such as TrueSTUDIO can also be used to debug the application on the target using e.g. ST-LINK connection.
