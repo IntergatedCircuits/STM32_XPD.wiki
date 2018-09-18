@@ -27,7 +27,7 @@ void DemoTmr_Bind(void)
   TIM_INST2HANDLE(&demoTmr, TIM1);
 }
 ```
-The `TIM_INST2HANDLE()` macro sets the necessary handle variables to the values that correspond to the TIM1 peripheral instance, making the handle variable ready for use by the application. The parameter of this macro is always the peripheral instance itself, and it should always be written without macro aliasing (i.e. not allowed to define *TIMx* as *TIM1*, then passing *TIMx* as parameter here). It is also necessary to set the handle's `Callbacks.DepInit` and `Callbacks.DepDeinit` function pointers before the handle is used. The former shall be set to the dependency setup callback function reference (invoked during `TIM_vInit()`), while the latter is the teardown one (invoked during `TIM_vDeinit()`). In case the peripheral doesn't have any dependencies (such as controlled I/O pins or interrupt lines), these fields can be set to _NULL_, and no callbacks will occur.
+The `TIM_INST2HANDLE()` macro sets the necessary handle variables to the values that correspond to the TIM1 peripheral instance, making the handle variable ready for use by the application. The parameter of this macro is always the peripheral instance itself, and it should always be written without macro aliasing (i.e. not allowed to define *TIMx* as *TIM1*, then passing *TIMx* as parameter here). It is also necessary to set the handle's `Callbacks.DepInit` and `Callbacks.DepDeinit` function pointers before the handle is used. The former shall be set to the dependency setup callback function reference (invoked during `TIM_vCounterInit()`), while the latter is the teardown one (invoked during `TIM_vDeinit()`). In case the peripheral doesn't have any dependencies (such as controlled I/O pins or interrupt lines), these fields can be set to _NULL_, and no callbacks will occur.
 
 ## 2 - Using a handle for API calls
 
@@ -54,7 +54,7 @@ int main(void)
   timerSetup.Period = TIM_ulClockFreq_Hz(&demoTmr) / 1000;
 
   /* Return value explicitly ignored - init is always successful */
-  (void) TIM_vInit(&demoTmr, &timerSetup);
+  (void) TIM_vCounterInit(&demoTmr, &timerSetup);
 
   TIM_vCounterStart(&demoTmr); /* Timer is started */
 
@@ -132,7 +132,7 @@ int main(void)
   timerSetup.Period = TIM_ulClockFreq_Hz(&demoTmr) / 1000;
 
   /* Return value explicitly ignored - init is always successful */
-  (void) TIM_vInit(&demoTmr, &timerSetup);
+  (void) TIM_vCounterInit(&demoTmr, &timerSetup);
 
   demoTmr.Callbacks.Update = OnPeriodElapsed; /* Set callback function pointer */
   TIM_vCounterStart_IT(&demoTmr); /* Timer is started with Update interrupt request */
